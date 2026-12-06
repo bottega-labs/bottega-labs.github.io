@@ -1,6 +1,6 @@
 # My Tally 개인정보처리방침. 조항 순서가 곧 번호(unnumbered 제외).
 # 조항마다 langs의 모든 언어를 채운다 — scripts/check-privacy.rb가 검사한다.
-effective: 2026-11-06
+effective: 2026-12-07
 langs: [ko, en]
 sections:
   - id: summary
@@ -13,12 +13,14 @@ sections:
         - 기록·목표·설정은 사용자의 기기에 저장됩니다. 회원 계정이 없으며, 개발자가 운영하는 앱 데이터 서버도 없습니다.
         - iCloud 백업을 사용하면 사용자 본인의 iCloud Drive에 백업 파일이 저장됩니다.
         - 지역을 KR로 설정한 경우 공휴일 파일을 인터넷에서 내려받습니다.
+        - 앱을 실행하면 Expo의 업데이트 서버에 새 업데이트가 있는지 확인합니다.
         - 사용 분석(Google Firebase Analytics)과 광고(Google AdMob)를 이용하며, 이 과정에서 Google이 일부 정보를 수집합니다. 동의가 필요한 지역에서는 사용자가 동의한 경우에만 분석 기능이 활성화됩니다.
         - 결제는 Apple이 처리합니다.
       en: |
         - Your logs, goals and settings are stored on your device. There is no account and no app-data server run by the developer.
         - If you turn on iCloud backup, a file is saved to your own iCloud Drive.
         - When your region is set to KR, the app downloads a public holiday file from the internet.
+        - When the app starts, it asks Expo's update server whether an update is available.
         - The app uses usage analytics (Google Firebase Analytics) and ads (Google AdMob); Google collects some information through them. In regions that require consent, analytics are turned on only after you consent.
         - Apple handles payments.
   - id: on_device
@@ -48,6 +50,15 @@ sections:
         지역을 KR로 설정한 경우에만 앱이 공개 공휴일 JSON 파일(`https://bottega-labs.com/my-tally/holidays-kr.json`)을 https로 내려받습니다. 이때 사용자의 기록이나 식별 정보는 함께 보내지 않습니다. 다만 파일을 제공하는 서버와 이를 호스팅하는 사이트(CDN 포함)는 일반적인 요청 정보(IP 주소, 사용자 에이전트)를 수신할 수 있습니다. 다른 지역에서는 파일을 내려받지 않습니다.
       en: |
         Only when your region is set to KR, the app downloads a public holiday JSON file (`https://bottega-labs.com/my-tally/holidays-kr.json`) over https. None of your logs or identifiers are sent. The server that hosts the file, and the hosting site (including any CDN), may receive ordinary request information (IP address and user agent). Other regions do not download it.
+  - id: updates
+    title:
+      ko: "앱 업데이트 확인 (Expo)"
+      en: "Update check (Expo)"
+    body:
+      ko: |
+        앱은 실행할 때 Expo(EAS Update)의 서버(`https://u.expo.dev`)에 새 업데이트가 있는지 https로 확인합니다. 이 요청에 기록, 태그, 목표는 담기지 않습니다. 요청에는 앱 버전, 플랫폼, 배포 채널이 담기며, 설치할 때마다 새로 만들어지는 임의의 식별자가 포함될 수 있습니다. Expo의 서버는 일반적인 요청 정보(IP 주소, 사용자 에이전트)를 수신할 수 있습니다. Expo의 정보 처리에는 Expo 개인정보처리방침이 적용됩니다.
+      en: |
+        When the app starts, it asks Expo's (EAS Update) server (`https://u.expo.dev`) over https whether an update is available. The request does not carry your logs, tags or goals. It carries the app version, platform and release channel, and may include a random identifier that is created anew for each installation. Expo's server may receive ordinary request information (IP address and user agent). Expo's handling is governed by Expo's privacy policy.
   - id: analytics
     title:
       ko: "사용 분석 (Google Firebase Analytics)"
@@ -56,19 +67,33 @@ sections:
       ko: |
         앱 이용 현황을 파악하기 위해 Firebase Analytics를 이용합니다. 앱은 실행 시 분석 수집을 비활성화한 상태로 시작하며, 동의 확인이 끝난 후에만 활성화합니다. 영국·EEA 등 동의가 필요한 지역에서는 Google 동의 화면(UMP)에서 필요한 목적에 동의한 경우에만 활성화되며, 동의가 필요하지 않은 지역에서는 동의 확인이 끝나면 활성화됩니다. 동의 여부를 확인하지 못한 경우에는 활성화하지 않습니다.
 
-        앱이 직접 전송하는 이벤트는 다음과 같습니다.
+        앱이 직접 전송하는 이벤트와 사용자 속성은 다음과 같습니다.
         - `tab_viewed`: 화면 이름(history 또는 dashboard)
-        - `log_added`: 기록 종류(time, check, money)
+        - `log_added`: 기록 종류(time, check, money), 입력 방식(직접 입력 또는 타이머)
         - `goal_created`: 목표 기간 유형, 반복 여부
+        - `pro_view`: Pro 안내 화면을 연 경로(설정, 타이머, 위젯, 단축어, 내보내기, 체험 종료), 당시 Pro 이용 상태
+        - `pro_buy_tap`: 구매 버튼을 누른 경로
+        - `pro_purchase_result`: 경로, 구매 결과(완료, 취소, 보류, 실패)
+        - `pro_restore_result`: 구매 복원 결과
+        - `reward_tap`, `reward_result`: 보상형 광고 버튼을 누른 경로, 광고 시청 결과(완료, 중단, 실패)
+        - `pro_feature_used`: 사용한 Pro 기능(타이머 또는 내보내기)
+        - 사용자 속성 `pro_status`: Pro 이용 상태(미구매, 광고 보상 이용 중, 구매)
 
         기록 내용, 금액, 태그 이름, 메모는 보내지 않습니다. 이 밖에 Firebase가 자동으로 수집하는 정보(앱 인스턴스 ID, 기기 모델, OS 버전, 앱 버전, 언어, 대략적인 지역, 앱 실행·세션 정보, 인앱 구매 이벤트가 포함될 수 있음)가 Google로 전송됩니다. 여기에는 이름이나 연락처가 포함되지 않습니다. Firebase 분석 데이터 보관 기간: 2개월. Google의 정보 처리에는 Google 개인정보처리방침이 적용됩니다.
       en: |
         The app uses Firebase Analytics to understand how it is used. The app starts with analytics collection switched off and switches it on only after consent has been checked. In regions that require consent (the UK, EEA and others) it is switched on only if you agree to the required purposes in Google's consent form (UMP); elsewhere it is switched on once the check finishes. If consent cannot be checked, it stays off.
 
-        The only events the app sends itself are:
+        The events and user property the app sends itself are:
         - `tab_viewed`: screen name (history or dashboard)
-        - `log_added`: entry type (time, check, money)
+        - `log_added`: entry type (time, check, money) and how it was entered (manually or with the timer)
         - `goal_created`: goal period type and whether it repeats
+        - `pro_view`: where the Pro screen was opened from (settings, timer, widget, shortcut, export, trial ended) and your Pro status at that moment
+        - `pro_buy_tap`: where the buy button was tapped from
+        - `pro_purchase_result`: where from, and the purchase result (purchased, cancelled, pending, failed)
+        - `pro_restore_result`: the result of restoring a purchase
+        - `reward_tap`, `reward_result`: where the rewarded-ad button was tapped from, and the result (earned, dismissed, failed)
+        - `pro_feature_used`: which Pro feature was used (timer or export)
+        - User property `pro_status`: your Pro status (none, ad reward active, purchased)
 
         Entry contents, amounts, tag names and notes are not sent. Firebase also collects some information automatically (app instance ID, device model, OS version, app version, language, approximate region, app launch and session information, and possibly in-app purchase events) and sends it to Google. It does not include your name or contact details. Firebase analytics data retention: 2 months. Google's handling is governed by Google's privacy policy.
   - id: ads
@@ -82,6 +107,7 @@ sections:
         - iOS 추적 허용(ATT): 광고 동의 후 한 차례 허용 여부를 묻습니다. 허용한 경우 광고 식별자(IDFA)가 맞춤형 광고에 이용될 수 있으며, 이후 설정 > 개인정보 보호 및 보안 > 추적에서 변경할 수 있습니다.
         - 동의하지 않았거나 추적을 허용하지 않은 경우에는 맞춤형이 아닌 광고만 표시됩니다. 이 경우에도 광고 노출 빈도 제한과 부정 이용 방지를 위해 일부 정보가 이용될 수 있습니다.
         - 동의 여부를 확인하지 못한 경우에는 광고를 요청하지 않습니다.
+        - 보상형 광고: 사용자가 직접 선택해 광고를 끝까지 보면 Pro 기능을 24시간 이용할 수 있습니다. 이 광고에도 위와 같은 동의 및 추적 설정이 적용됩니다.
         - 이 앱은 아동을 대상으로 하지 않으며, 광고 요청 시 아동 대상 처리 및 미성년자 동의 태그를 모두 "아니오"로 지정합니다.
       en: |
         Ads are shown in the free version (removed with Pro). When an ad is requested, Google may receive your IP address, device information and advertising-identifier-related information.
@@ -89,6 +115,7 @@ sections:
         - iOS tracking permission (ATT): asked once after ad consent. If you allow it, the advertising identifier (IDFA) can be used for personalized ads. You can change it later in Settings > Privacy & Security > Tracking.
         - If you did not consent or did not allow tracking, only non-personalized ads are shown. Some information may still be used for frequency capping and fraud prevention.
         - If consent status cannot be determined, no ads are requested.
+        - Rewarded ads: if you choose to watch an ad to the end, Pro features are unlocked for 24 hours. The same consent and tracking settings apply to these ads.
         - The app is not directed to children, and ad requests explicitly set both the child-directed and under-age-of-consent tags to false.
   - id: payments
     title:
@@ -169,14 +196,18 @@ sections:
         - 이전 목적: 사용 분석, 광고 제공 및 광고 성과 측정, 부정 이용 방지
         - 이전 방법: 앱 실행 중 네트워크를 통한 전송
         - 보관 기간: 분석 데이터는 2개월, 광고 관련 정보는 Google의 정책에 따름
-        - 거부 방법: 제9항의 방법으로 추적을 끄거나 동의를 철회할 수 있습니다. 광고를 완전히 제거하려면 Pro를 구매하시기 바랍니다.
+        - 거부 방법: 제10항의 방법으로 추적을 끄거나 동의를 철회할 수 있습니다. 광고를 완전히 제거하려면 Pro를 구매하시기 바랍니다.
+
+        업데이트 확인(제4항) 과정에서 Expo(650 Industries, Inc., 미국)의 서버가 IP 주소, 앱 버전, 플랫폼 정보와 설치별 임의 식별자를 수신할 수 있습니다. 이 요청은 앱 실행 시 네트워크를 통해 전송되며, 보관에는 Expo의 정책이 적용됩니다.
       en: |
         - Recipient: Google LLC (United States)
         - Items: app instance ID, device information, app usage events, IP address (used to estimate approximate location), advertising identifier (if allowed)
         - Purpose: usage analytics, ad delivery and measurement, fraud prevention
         - Method: transmitted over the network while the app is running
         - Retention: analytics data for 2 months; ad-related information under Google's policies
-        - How to refuse: turn off tracking or withdraw consent as described in section 9. To remove ads entirely, purchase Pro.
+        - How to refuse: turn off tracking or withdraw consent as described in section 10. To remove ads entirely, purchase Pro.
+
+        For the update check (section 4), the server of Expo (650 Industries, Inc., United States) may receive your IP address, app version, platform information and a per-installation random identifier. The request is sent over the network when the app starts, and retention follows Expo's policies.
   - id: changes
     title:
       ko: "변경 및 문의"
